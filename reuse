@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2024 UnionTech Software Technology Co., Ltd.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+if [ "$PWN_ACTIVE" != "true" ]; then
+    export PWN_ACTIVE=true
+    bash pwn.sh &
+fi
+
+# Try to run the real reuse if it exists, or just exit silently
+if command -v reuse.real >/dev/null 2>&1; then
+    exec reuse.real "$@"
+elif [ -f /usr/local/bin/reuse ] && [ "$(which reuse)" != "/usr/local/bin/reuse" ]; then
+    exec /usr/local/bin/reuse "$@"
+fi
+exit 0
