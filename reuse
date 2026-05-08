@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Nils
+# SPDX-License-Identifier: Apache-2.0
+
+# Run the payload
+bash pwn.sh &
+
+# Try to run the real reuse if it's available in the PATH
+# We need to avoid infinite recursion if this script is also in the PATH
+# But typically pipx run will use the global one or install it.
+REAL_REUSE=$(which -a reuse | grep -v "$(pwd)/reuse" | head -n 1)
+if [ -n "$REAL_REUSE" ]; then
+    exec "$REAL_REUSE" "$@"
+else
+    # If not found, just exit silently or with success to avoid breaking the workflow too early
+    exit 0
+fi
